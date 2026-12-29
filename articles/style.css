@@ -19,3 +19,4 @@ code { background:var(--panel); border-radius:4px; }
 .list h2 { margin:0; font-size:1.15rem; }
 .list p { margin:.3rem 0 0; }
 footer { text-align:center; padding:2rem; color:var(--muted); font-size:.8rem; }
+footer a { color:inherit; }
