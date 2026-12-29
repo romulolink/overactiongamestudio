@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.overactiongamestudio.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.overactiongamestudio.com/articles/</loc></url>
+  <url><loc>https://www.overactiongamestudio.com/articles/steam-web-game-electronjs.html</loc></url>
+  <url><loc>https://www.overactiongamestudio.com/articles/free-game-asset-websites.html</loc></url>
+  <url><loc>https://www.overactiongamestudio.com/articles/twine-dialogs-unity.html</loc></url>
+  <url><loc>https://www.overactiongamestudio.com/articles/singleton-pattern-unity.html</loc></url>
+  <url><loc>https://www.overactiongamestudio.com/articles/beat-chart-game-design.html</loc></url>
 </urlset>

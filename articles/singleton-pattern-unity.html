@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZJK2MMRJMW"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-ZJK2MMRJMW');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Using the design pattern Singleton in your Unity3D project using C# | Overaction Game Studio</title>
+  <meta name="description" content="Keep a single instance of your managers in Unity, with a generic version.">
+  <link rel="canonical" href="https://www.overactiongamestudio.com/articles/singleton-pattern-unity.html">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/articles/style.css">
+</head>
+<body>
+  <nav>
+    <a class="logo" href="/"><img src="/assets/logo.png" alt="" width="30" height="30">OVERACTION</a>
+    <ul>
+      <li><a href="/#about">ABOUT</a></li>
+      <li><a href="/#games">GAMES</a></li>
+      <li><a href="/#assets">ASSETS</a></li>
+      <li><a href="/articles/">ARTICLES</a></li>
+      <li><a href="/#contact">CONTACT</a></li>
+    </ul>
+  </nav>
+  <main>
+<p><a href="/articles/">&larr; All articles</a></p>
+<article>
+<h1>Using the design pattern Singleton in your Unity3D project using C#</h1>
+<p class="meta">Originally published Nov 24, 2018</p>
+
+
+<h3>What is the Design Pattern Singleton ?</h3>
+<p>Singleton is a design pattern (it's a general, reusable solution to a commonly occurring problem within a given context in software design) of the creation type that ensures that there will be a single instance for an object type. Such a pattern design can be useful in game development to guarantee unique instances of objects such as GameManager, Inventory, CoinManager and etc.</p>
+<p><img alt="Singleton pattern diagram" loading="lazy" src="img/singleton.png"/></p>
+
+<h3>Example of a C# singleton in Unity3D </h3>
+
+<pre><code>public class GameManager : MonoBehaviour {
+    private static GameManager _instance;
+
+    public static GameManager instance { get { return _instance; } }
+
+
+    private void Awake()
+    {
+        if (_instance != null &amp;&amp; _instance != this)
+        {
+            Destroy(this.gameObject);
+
+        } else {
+            
+            _instance = this; 
+             DontDestroyOnLoad(gameObject);
+ } } }</code></pre>
+
+
+<h3>Example of Singleton using Generics</h3>
+<p>The main advantage of using this type of implementation is that you won't have to implement Singleton in a class every time, just simply inherit that class.</p>
+<pre><code>using UnityEngine;
+
+public class Singleton&lt;T&gt; : MonoBehaviour where T : MonoBehaviour
+{
+    private static T _instance;
+    public static bool dontDestriyOnLoadEnbled = false;
+    public static T instance
+    {
+        get
+        {
+
+            if (_instance == null)
+            {
+                _instance = FindObjectOfType&lt;T&gt;();
+
+                 if (_instance != null &amp;&amp; dontDestriyOnLoadEnbled)
+                    DontDestroyOnLoad(_instance);
+            }
+           
+            return _instance;
+        }
+    }
+ 
+
+}
+</code></pre>
+
+<h4><strong>How to use the Singleton Generics </strong></h4>
+
+<pre><code>public class Manager: Singleton &lt;Manager&gt; {
+	 protected Manager () {} // guarantee this will be always the only singleton - can not use the constructor!
+
+	 public string myGlobalVar = "whatever";
+ } </code></pre>
+
+<h3>Singleton vs classes, methods and statics parameters</h3>
+<p>It is possible to have a similar result of the Singleton design pattern by using static classes, methods and parameters, but there are some advantages of using Singleton such as:</p>
+<p>1. Singleton allows you to use Inheritance while classes, methods and static parameters do not.</p>
+<p>2. Singleton allows you to implement Interfaces.</p>
+
+<p>If you are creating an adventure or rpg game consider prototyping it using this pack <a href="https://overactiongames.itch.io/modular-top-down-low-poly-cartoon-dungeon-props-and-tileset-pack" rel="noopener" target="_blank">HERE</a></p>
+
+<p>References:</p>
+<p><a href="https://www.tutorialspoint.com/design_pattern/singleton_pattern.htm" rel="noopener" target="_blank">https://www.tutorialspoint.com/design_pattern/singleton_pattern.htm</a></p>
+<p><a href="http://wiki.unity3d.com/index.php/Singleton" rel="noopener" target="_blank">http://wiki.unity3d.com/index.php/Singleton</a></p>
+<p><a href="https://github.com/Naphier/unity-design-patterns" rel="noopener" target="_blank">https://github.com/Naphier/unity-design-patterns</a></p>
+</article>
+  </main>
+  <footer>&copy; 2026 Overaction Game Studio</footer>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZJK2MMRJMW"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-ZJK2MMRJMW');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developing and Publishing a Web Game on Steam with ElectronJS + Steamworks.js | Overaction Game Studio</title>
+  <meta name="description" content="How to package a web game with ElectronJS and Steamworks.js and publish it on Steam.">
+  <link rel="canonical" href="https://www.overactiongamestudio.com/articles/steam-web-game-electronjs.html">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/articles/style.css">
+</head>
+<body>
+  <nav>
+    <a class="logo" href="/"><img src="/assets/logo.png" alt="" width="30" height="30">OVERACTION</a>
+    <ul>
+      <li><a href="/#about">ABOUT</a></li>
+      <li><a href="/#games">GAMES</a></li>
+      <li><a href="/#assets">ASSETS</a></li>
+      <li><a href="/articles/">ARTICLES</a></li>
+      <li><a href="/#contact">CONTACT</a></li>
+    </ul>
+  </nav>
+  <main>
+<p><a href="/articles/">&larr; All articles</a></p>
+<article>
+<h1>Developing and Publishing a Web Game on Steam with ElectronJS + Steamworks.js</h1>
+<p class="meta">Originally published Jun 11, 2023</p>
+
+<h2>Prerequisites</h2>
+<ul>
+<li>Basic knowledge of HTML, CSS, and JavaScript</li>
+<li>Steam Developer account and access to Steamworks</li>
+<li>Node.js and npm installed ( <a href="https://nodejs.org/en" rel="noopener" target="_blank">https://nodejs.org/en</a>)</li>
+</ul>
+<h2>Step 1: Set Up ElectronJS Project</h2>
+<p>Start by creating a new directory for your project and navigate to it using the command line.</p>
+<p><code>$ mkdir my-game &amp;&amp; cd my-game</code></p>
+<p>Initialize a new Node.js project and install ElectronJS.</p>
+<p><code>$ npm init -y</code></p>
+<p><code>$ npm install -g npm</code></p>
+<p><code>$ npm install electron --save-dev</code></p>
+<p>Example of the package.json from my game</p>
+<pre><code>
+{
+  "name": "incrementalmonstersrpg",
+  "version": "0.0.3",
+  "description": "---",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron-forge start",
+    "package": "electron-forge package",
+    "make": "electron-forge make",
+    "publish": "electron-forge publish",
+    "build": "electron-packager . incrementalmonstersrpg --platform=win32 --no-tmpdir --out ../build --overwrite --arch=x64 --prune=true --asar.unpackDir=\"node_modules/steamworks.js\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@angular/cli": "^16.0.3",
+    "@electron/asar": "^3.2.4",
+    "electron-squirrel-startup": "^1.0.0",
+    "express": "^4.18.2",
+    "firebase": "^9.22.2",
+    "nodemailer": "^6.9.2",
+    "npm-run-all": "^4.1.5",
+    "rimraf": "^5.0.1",
+    "steamworks.js": "^0.2.0",
+    "typescript": "^5.0.4"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "^6.1.1",
+    "@electron-forge/maker-deb": "^6.1.1",
+    "@electron-forge/maker-rpm": "^6.1.1",
+    "@electron-forge/maker-squirrel": "^6.1.1",
+    "@electron-forge/maker-zip": "^6.1.1",
+    "electron": "^25.0.1"
+  }
+}
+
+</code></pre>
+
+<h2>Step 2: Create the Game</h2>
+<p>Build your web game using HTML, CSS, and JavaScript. Ensure that it runs locally within a browser.<br/><br/>You can use the following game to test: <a href="https://github.com/ikraamg/ForestRPG" rel="noopener" target="_blank">https://github.com/ikraamg/ForestRPG</a><br/><br/></p>
+<h2>Step 3: Integrate Steamworks.js</h2>
+<p>Add Steamworks.js to your project.  ( <a href="https://github.com/ceifa/steamworks.js" rel="noopener" target="_blank">https://github.com/ceifa/steamworks.js</a> )</p>
+<p><code>$ npm install steamworks.js</code></p>
+<p>[ Follow the steps from  <a href="https://github.com/ceifa/steamworks.js" rel="noopener" target="_blank">https://github.com/ceifa/steamworks.js</a>  ] </p>
+<h2>Step 4: Configure ElectronJS</h2>
+<p>Create a main.js file in your project directory to configure ElectronJS.</p>
+<p><code>$ touch main.js</code></p>
+<p>Inside <strong>main.js</strong>, add the following code:</p>
+<pre>const { app, BrowserWindow, Menu } = require('electron');
+const steamworks = require('steamworks.js')
+const path = require('path');
+
+Menu.setApplicationMenu(false)
+
+function createWindow() {
+  const mainWindow = new BrowserWindow({
+    width: 1024,
+    height: 768,
+    webPreferences: {
+      contextIsolation: false,
+      nodeIntegration: true
+    }
+  });
+
+
+  // You can pass an appId, or don't pass anything and use a steam_appid.txt file
+  const client = steamworks.init()
+
+  // Print Steam username
+  console.log(client.localplayer.getName())
+
+  // Tries to activate an achievement
+  if (client.achievement.activate('ACHIEVEMENT')) {
+      // ...
+  }
+
+  // Load index.html
+  mainWindow.loadFile(path.join(__dirname, 'index.html'));
+
+
+  // Open DevTools (optional)
+  // mainWindow.webContents.openDevTools();
+
+  // Fired when the window is closed
+  mainWindow.on('closed', function () {
+    // Drop the window reference
+    mainWindow = null;
+  });
+}
+
+// Electron is ready to create browser windows
+app.on('ready', createWindow);
+
+// Quit when all windows are closed
+app.on('window-all-closed', function () {
+  // On macOS apps usually stay open until Cmd + Q
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});
+
+// Fired when the app is activated (e.g. dock icon on macOS)
+app.on('activate', function () {
+  // Create a new window if there is none
+  if (mainWindow === null) {
+    createWindow();
+  }
+});<br/><br/></pre>
+<h2>Step 5: Package and Test Your Game</h2>
+<p>Use Electron Builder to package your game for distribution.</p>
+<p><code>$ npm install electron-builder --save-dev</code></p>
+<p><code>$ npm install electron-packager --save-dev</code></p>
+
+<p>You can package your game from command line in the project folder with the following command:</p>
+<p><code>$ electron-packager . --no-tmpdir --asar --force --platform win32 --out ../build/[YOUR GAME NAME] --overwrite</code><br/><br/>for more options see the electron Doc in  <a href="https://www.electronforge.io/cli#package" rel="noopener" target="_blank">https://www.electronforge.io/cli#package</a></p>
+<p><strong>From NPM</strong> </p>
+<p>Add the following configuration to your package.json:</p>
+<pre><code>"scripts": {
+        "start": "electron .",
+        "package": "electron-builder"
+    },
+    "build": {
+        "appId": "com.yourcompany.yourgame",
+        "win": {
+            "target": "NSIS"
+        }
+    }</code></pre>
+<p>To test your game, run the following command:</p>
+<p><code>$ npm start<br/><br/></code></p>
+<h2>Step 6: Publish on Steam</h2>
+<p>Create a new application on Steamworks and upload your packaged game build.<br/><br/>Add the file <strong>steam_appid.txt</strong> to your root project folder</p>
+<p>Follow the Steamworks documentation for detailed instructions on submitting your game to Steam.</p>
+<h2>Conclusion</h2>
+<p>Congratulations! You've learned how to develop and publish a web game on Steam using ElectronJS and Steamworks.js.<br/><br/></p>
+<h4>Advantages and Disadvantages of this approach</h4>
+<h5>Advantages</h5>
+<ol>
+<li>Platform Independence: ElectronJS allows cross-platform app development.</li>
+<li>Web Technologies: Leverages HTML, CSS, and JavaScript.</li>
+<li>Lightweight and Fast: ElectronJS apps have faster load times and better performance.</li>
+<li>Familiar Development Workflow: Utilizes web development knowledge and tools.</li>
+<li>Steam Integration: Seamless integration with Steam features and services.</li>
+<li>Quick Prototyping: Enables rapid prototyping using web development frameworks and libraries.</li>
+<li>Flexible UI Design: Offers extensive customization using HTML and CSS.</li>
+</ol>
+<h5>Disadvantages</h5>
+<ol>
+<li>Performance Limitations: May not perform as well as native game engines for resource-intensive games.</li>
+<li>Steeper Learning Curve for Advanced Features: Advanced functionality may require more expertise in web technologies.</li>
+<li>Limited Visual Effects and Rendering Capabilities: Not as robust as Unity3D in terms of graphics capabilities.</li>
+</ol>
+</article>
+  </main>
+  <footer>&copy; 2026 Overaction Game Studio</footer>
+</body>
+</html>
